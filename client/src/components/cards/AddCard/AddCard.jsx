@@ -108,6 +108,36 @@ const AddCard = React.memo(({ isOpened, className, onCreate, onClose }) => {
     [onClose, submit],
   );
 
+  const handleFieldPaste = useCallback(
+    (event) => {
+      if (!event.clipboardData) {
+        return;
+      }
+
+      const file = [...event.clipboardData.files].find(({ type }) => type.startsWith('image/'));
+
+      if (!file) {
+        return;
+      }
+
+      event.preventDefault();
+
+      onCreate({
+        ...data,
+        name: data.name.trim() || file.name,
+        file,
+      });
+
+      setData({
+        ...DEFAULT_DATA,
+        type: defaultType,
+      });
+
+      focusNameField();
+    },
+    [onCreate, defaultType, data, setData, focusNameField],
+  );
+
   const handleSelectTypeClose = useCallback(() => {
     deactivateClosable();
     nameFieldRef.current.focus();
@@ -173,6 +203,7 @@ const AddCard = React.memo(({ isOpened, className, onCreate, onClose }) => {
           className={styles.field}
           onKeyDown={handleFieldKeyDown}
           onChange={handleFieldChange}
+          onPaste={handleFieldPaste}
         />
       </div>
       <div className={styles.controls}>
