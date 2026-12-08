@@ -302,6 +302,10 @@ module.exports.routes = {
 
   'PATCH /api/_internal/config': '_internal/update-config',
 
+  'POST /api/mcp': 'mcp/handle',
+  'GET /api/mcp': 'mcp/method-not-allowed',
+  'DELETE /api/mcp': 'mcp/method-not-allowed',
+
   'GET /swagger.json': 'swagger/show',
 
   'GET /favicons/*': {
