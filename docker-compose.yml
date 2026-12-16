@@ -48,6 +48,13 @@ services:
       # - MAX_UPLOAD_FILE_SIZE=
       # - TOKEN_EXPIRES_IN=365 # In days
 
+      # Failed sign-ins are limited per client address and per account. Behind a reverse
+      # proxy set TRUST_PROXY, or every user shares the address of the proxy and one
+      # limit with it. Defaults: a window of 60 seconds, 30 per address, 10 per account.
+      # - AUTH_RATE_LIMIT_WINDOW=60
+      # - AUTH_RATE_LIMIT_MAX_PER_IP=30
+      # - AUTH_RATE_LIMIT_MAX_PER_IDENTIFIER=10
+
       # - STORAGE_LIMIT=
       # - ACTIVE_USERS_LIMIT=
 
