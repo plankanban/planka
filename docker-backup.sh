@@ -25,15 +25,18 @@
 #   ./docker-backup.sh [target-directory]
 #   BACKUP_PASSPHRASE='…' ./docker-backup.sh [target-directory]
 
-# Stop on error
-set -e
+# Stop on error, including inside a pipeline
+set -eo pipefail
 
-# Configure those to match your Docker container names
-DOCKER_CONTAINER_POSTGRES="planka-postgres-1"
-DOCKER_CONTAINER_PLANKA="planka-planka-1"
+# Set these if your Docker container names differ, which they do when the
+# compose file is not in a folder called planka
+DOCKER_CONTAINER_POSTGRES="${DOCKER_CONTAINER_POSTGRES:-planka-postgres-1}"
+DOCKER_CONTAINER_PLANKA="${DOCKER_CONTAINER_PLANKA:-planka-planka-1}"
 
-# Use provided directory or default to current directory
-BACKUP_DIR="${1:-$(pwd)}"
+# Use provided directory or default to current directory. Absolute, because
+# Docker reads a relative bind mount source as the name of a volume.
+mkdir -p "${1:-.}"
+BACKUP_DIR="$(cd "${1:-.}" && pwd)"
 
 if [ -z "$1" ]; then
     echo "No backup directory specified, backing up to current directory: $BACKUP_DIR"
@@ -56,12 +59,14 @@ BACKUP_TEMP="$BACKUP_DIR/$BACKUP_DATETIME-backup"
 mkdir -p "$BACKUP_TEMP"
 
 echo -n "Exporting postgres database ... "
-docker exec -t "$DOCKER_CONTAINER_POSTGRES" pg_dumpall -c -U postgres > "$BACKUP_TEMP/postgres.sql"
+docker exec "$DOCKER_CONTAINER_POSTGRES" pg_dumpall -c -U postgres > "$BACKUP_TEMP/postgres.sql"
 echo "Success!"
 echo
 
 echo -n "Exporting data volume ... "
-docker run --rm --volumes-from "$DOCKER_CONTAINER_PLANKA" -v "$BACKUP_TEMP:/backup" node:24-alpine cp -r /app/data /backup/data
+# Handed to whoever runs this script, who may not be root and has to be able to
+# remove the copy again once it is in the archive
+docker run --rm --volumes-from "$DOCKER_CONTAINER_PLANKA" -v "$BACKUP_TEMP:/backup" node:24-alpine sh -c "cp -r /app/data /backup/data && chown -R $(id -u):$(id -g) /backup/data"
 echo "Success!"
 echo
 
@@ -73,8 +78,7 @@ if [ -n "$BACKUP_PASSPHRASE" ]; then
     echo "Success!"
     echo
     echo "Restore with:"
-    echo "  openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 \\"
-    echo "    -pass env:BACKUP_PASSPHRASE -in $BACKUP_DATETIME-backup.tgz.enc | tar -xzf -"
+    echo "  BACKUP_PASSPHRASE='…' ./docker-restore.sh $BACKUP_DATETIME-backup.tgz.enc"
     echo
 else
     echo -n "Creating final tarball $BACKUP_DATETIME-backup.tgz ... "
