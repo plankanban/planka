@@ -10,6 +10,7 @@ import { LOCATION_CHANGE_HANDLE } from '../../../lib/redux-router';
 import { goToBoard, goToCard } from './router';
 import { addUserToCard } from './users';
 import { addLabelToCard } from './labels';
+import { createAttachment } from './attachments';
 import request from '../request';
 import selectors from '../../../selectors';
 import actions from '../../../actions';
@@ -20,7 +21,7 @@ import { isListArchiveOrTrash, isListFinite } from '../../../utils/record-helper
 import ActionTypes from '../../../constants/ActionTypes';
 import ClipboardTypes from '../../../constants/ClipboardTypes';
 import ToastTypes from '../../../constants/ToastTypes';
-import { BoardViews, ListTypes, ListTypeStates } from '../../../constants/Enums';
+import { AttachmentTypes, BoardViews, ListTypes, ListTypeStates } from '../../../constants/Enums';
 import LIST_TYPE_STATE_BY_TYPE from '../../../constants/ListTypeStateByType';
 
 // eslint-disable-next-line no-underscore-dangle
@@ -133,9 +134,9 @@ export function* createCard(listId, data, index, autoOpen) {
     list.boardId,
   );
 
-  const nextData = {
-    ...data,
-  };
+  // A file (e.g. an image pasted into the add card field) is uploaded as an attachment
+  // once the card exists, so it must not be sent along with the card itself
+  const { file, ...nextData } = data;
 
   if (isListFinite(list)) {
     nextData.position = yield select(selectors.selectNextCardPosition, listId, index);
@@ -181,6 +182,14 @@ export function* createCard(listId, data, index, autoOpen) {
     ...filterUserIds.map((userId) => call(addUserToCard, userId, card.id)),
     ...filterLabelIds.map((labelId) => call(addLabelToCard, labelId, card.id)),
   ]);
+
+  if (file) {
+    yield call(createAttachment, card.id, {
+      file,
+      type: AttachmentTypes.FILE,
+      name: file.name,
+    });
+  }
 
   if (watchForCreateCardActionTask && watchForCreateCardActionTask.isRunning()) {
     yield call(goToCard, card.id);
