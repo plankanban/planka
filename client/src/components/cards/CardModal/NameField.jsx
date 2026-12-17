@@ -23,7 +23,7 @@ const Sizes = {
 
 const NameField = React.memo(({ defaultValue, size, onUpdate }) => {
   const prevDefaultValue = usePrevious(defaultValue);
-  const [value, handleChange, setValue] = useField(defaultValue);
+  const [value, handleFieldChange, setValue] = useField(defaultValue);
   const [blurFieldState, blurField] = useToggle();
 
   const [fiedRef, handleFieldRef] = useNestedRef();
@@ -41,6 +41,22 @@ const NameField = React.memo(({ defaultValue, size, onUpdate }) => {
     activateEscapeInterceptor();
     isFocusedRef.current = true;
   }, [activateEscapeInterceptor]);
+
+  const handleChange = useCallback(
+    (event, data) => {
+      if (!isComposing(event)) {
+        handleFieldChange(event, data);
+      }
+    },
+    [handleFieldChange],
+  );
+
+  const handleCompositionEnd = useCallback(
+    (event) => {
+      setValue(event.currentTarget.value);
+    },
+    [setValue],
+  );
 
   const handleKeyDown = useCallback(
     (event) => {
@@ -91,6 +107,7 @@ const NameField = React.memo(({ defaultValue, size, onUpdate }) => {
       onFocus={handleFocus}
       onKeyDown={handleKeyDown}
       onChange={handleChange}
+      onCompositionEnd={handleCompositionEnd}
       onBlur={handleBlur}
     />
   );
