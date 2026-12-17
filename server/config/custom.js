@@ -142,6 +142,7 @@ module.exports.custom = {
   outgoingAllowedIps: process.env.OUTGOING_ALLOWED_IPS,
   outgoingAllowedHosts: process.env.OUTGOING_ALLOWED_HOSTS,
   swaggerExposed: process.env.SWAGGER_EXPOSED === 'true',
+  mcpEnabled: process.env.MCP_ENABLED === 'true',
 
   s3Endpoint: process.env.S3_ENDPOINT,
   s3Region: process.env.S3_REGION,
