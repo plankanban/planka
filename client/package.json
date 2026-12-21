@@ -135,7 +135,7 @@
     "lowlight": "^3.3.0",
     "markdown-it": "^13.0.2",
     "nanoid": "^5.1.7",
-    "papaparse": "^5.5.3",
+    "papaparse": "^5.7.1",
     "patch-package": "^8.0.1",
     "photoswipe": "^5.4.4",
     "prop-types": "^15.8.1",
