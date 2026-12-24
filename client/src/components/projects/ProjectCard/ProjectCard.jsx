@@ -8,6 +8,7 @@ import camelCase from 'lodash/camelCase';
 import React, { useCallback, useMemo } from 'react';
 import PropTypes from 'prop-types';
 import classNames from 'classnames';
+import { useTranslation } from 'react-i18next';
 import { useDispatch, useSelector } from 'react-redux';
 import { Link } from 'react-router';
 import { Button, Icon } from 'semantic-ui-react';
@@ -70,6 +71,7 @@ const ProjectCard = React.memo(
       return backgroundImage.thumbnailUrls.outside360;
     });
 
+    const [t] = useTranslation();
     const dispatch = useDispatch();
 
     const handleToggleFavoriteClick = useCallback(() => {
@@ -153,7 +155,8 @@ const ProjectCard = React.memo(
               styles.favoriteButton,
               !project.isFavorite && styles.favoriteButtonAppearable,
             )}
-            onClick={handleToggleFavoriteClick}
+            aria-label={project.isFavorite ? t('action.removeFromFavorites') : t('action.addToFavorites')}
+          onClick={handleToggleFavoriteClick}
           >
             <Icon
               fitted
