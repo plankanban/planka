@@ -79,4 +79,23 @@ describe('Card label filters', () => {
     expect(nativeQueryCalls[0].query).to.include('excluded_card_label.label_id IN ($3)');
     expect(nativeQueryCalls[0].values).to.deep.equal(['list-1', 'task', 'label-1']);
   });
+
+  it('escapes ILIKE wildcards in the search text', async () => {
+    await Card.qm.getByEndlessListId('list-1', {
+      search: 'report_final 100%',
+    });
+
+    expect(nativeQueryCalls).to.have.length(1);
+    expect(nativeQueryCalls[0].query).to.include('card.name ILIKE ALL');
+    expect(nativeQueryCalls[0].values).to.deep.equal(['list-1', 'report\\_final', '100\\%']);
+  });
+
+  it('escapes backslashes in the search text', async () => {
+    await Card.qm.getByEndlessListId('list-1', {
+      search: 'path\\temp',
+    });
+
+    expect(nativeQueryCalls).to.have.length(1);
+    expect(nativeQueryCalls[0].values).to.deep.equal(['list-1', 'path\\\\temp']);
+  });
 });
