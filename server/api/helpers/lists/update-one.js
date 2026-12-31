@@ -3,6 +3,8 @@
  * Licensed under the Fair Use License: https://github.com/plankanban/planka/blob/master/LICENSE.md
  */
 
+const { findMatchingLabel } = require('../../../utils/label-matching');
+
 module.exports = {
   inputs: {
     record: {
@@ -156,14 +158,15 @@ module.exports = {
       if (values.board) {
         if (prevLabels.length > 0) {
           const labels = await Label.qm.getByBoardId(list.boardId);
-          const labelByName = _.keyBy(labels, 'name');
 
           const cardLabelsValues = (
             await Promise.all(
               prevLabels.map(async (label) => {
                 let labelId;
-                if (labelByName[label.name]) {
-                  ({ id: labelId } = labelByName[label.name]);
+                const matchingLabel = findMatchingLabel(labels, label);
+
+                if (matchingLabel) {
+                  ({ id: labelId } = matchingLabel);
                 } else {
                   ({ id: labelId } = await sails.helpers.labels.createOne.with({
                     project,
