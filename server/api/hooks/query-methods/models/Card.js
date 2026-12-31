@@ -86,7 +86,10 @@ const getByEndlessListId = async (
 
         if (searchParts.length > 0) {
           const ilikeValues = searchParts.map((searchPart) => {
-            queryValues.push(searchPart);
+            // Escape the ILIKE wildcards so the typed text is matched
+            // literally: searching for "100%" or "report_final" should not
+            // also match "100 bugs" or "reportXfinal".
+            queryValues.push(searchPart.replace(/[\\%_]/g, '\\$&'));
             return `'%' || $${queryValues.length} || '%'`;
           });
 
